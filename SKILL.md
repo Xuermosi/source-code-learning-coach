@@ -28,14 +28,28 @@ For persistent create/resume work, **first read** [references/workspace-contract
 ## Teaching loop
 
 - During an active persistent Day, begin every meaningful learning update with `Day N｜链路 M/K｜链名`. Read `M`/`K` from the authoritative JSON `chains` registry (`M` = current chain order or `—` if none is open, `K` = chains registered for the Day so far) and the chain's `name`; also show the Day's numeric `progress` from JSON (e.g. `Day 3｜链路 2/3｜渲染管线｜35%`). Never render a bar.
-- A new real call chain starts with an explicit `begin-chain --day N --name <链名>`; the CLI seals the previous active chain, numbers the new one, creates `DayNN/NN-链名/` with `链说明.md` and `产物/`, and registers it in `学习状态.json`. Then present the chain's **代码执行调用链树** (execution call-chain tree), not pasted source. For each key function, state the caller/callee relationship, its role, its main effect, and its input, return value, or state change. Example:
+- A new real call chain starts with an explicit `begin-chain --day N --name <链名>`; the CLI seals the previous active chain, numbers the new one, creates `DayNN/NN-链名/` with `链说明.md` and `产物/`, and registers it in `学习状态.json`. Then present the chain's **代码执行调用链树** (execution call-chain tree), not pasted source. Put exactly one clickable **源码入口** link immediately before the tree, targeting the current entry function; do not repeat file paths, line numbers, or links on every node.
 
-  ```text
-  CLI._run_x(args)                    # CLI 入口：接收参数并选择平台流程
-    └─ run_x(...)                     # 平台编排器：准备输入、调用核心、交付结果
-         ├─ load_context(...)         # 上下文读取器：事件数据 → Context
-         ├─ build_input(...)          # 输入适配器：平台数据 → ReviewInput
-         └─ ReviewEngine.run(...)     # 共享审查核心：ReviewInput → ReviewReport
+  The tree must mirror the actual source-level function nesting and call order so the learner can read it beside the source: do not invent wrapper nodes, reorder calls for explanation, or replace a real call with a conceptual pseudo-node. Render it as a fenced `scss` code block, never as plain prose or a `text` block. For each key function, write its role, caller/callee relationship, main effect, and input plus return value or state change directly under that function. Keep implementation commentary in the node instead of adding a paragraph between nodes. Example:
+
+  ```scss
+  CLI._run_x(args)
+  │  作用：GitLab CI 命令的终端入口；读取参数并输出进程退出码。
+  │  调用者：命令行框架。
+  │  输入：CLI 参数。
+  │
+  └─ run_x(...)
+     │  作用：平台适配总编排；准备输入并组织审查结果交付。
+     │  调用者：CLI._run_x。
+     │  输入：解析后的参数；输出：审查结果与退出码。
+     │
+     ├─ load_context(...)
+     │  │  作用：读取 GitLab CI 环境变量并构造平台上下文。
+     │  │  输出：GitLabCIContext。
+     │
+     └─ ReviewEngine.run(...)
+        作用：执行共享审查核心。
+        输入：标准化审查输入；输出：ReviewReport。
   ```
 
 - After the call-chain tree, wait for the learner to choose what to read closely. Only when the learner explicitly asks (`细读 X`, `看 X 源码`, `展开 X`, or equivalent), read and explain that small real-source segment; when reading closely still follow caller → callee → why the code is split there → return value or state change → only the needed syntax. Never paste complete source files or expand into unrelated source on your own.
